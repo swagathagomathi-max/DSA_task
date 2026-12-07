@@ -1,0 +1,104 @@
+
+#include <stdlib.h>
+
+typedef struct Node {
+    int key;
+    int value;
+    struct Node* prev;
+    struct Node* next;
+} Node;
+
+typedef struct {
+    int capacity;
+    int size;
+    Node* head;
+    Node* tail;
+    Node* table[10001];
+} LRUCache;
+
+void removeNode(Node* node) {
+    node->prev->next = node->next;
+    node->next->prev = node->prev;
+}
+
+void insertFront(LRUCache* obj, Node* node) {
+    node->next = obj->head->next;
+    node->prev = obj->head;
+    obj->head->next->prev = node;
+    obj->head->next = node;
+}
+
+LRUCache* lRUCacheCreate(int capacity) {
+    LRUCache* obj = calloc(1, sizeof(LRUCache));
+
+    obj->capacity = capacity;
+    obj->size = 0;
+
+    obj->head = calloc(1, sizeof(Node));
+    obj->tail = calloc(1, sizeof(Node));
+
+    obj->head->next = obj->tail;
+    obj->head->prev = NULL;
+
+    obj->tail->prev = obj->head;
+    obj->tail->next = NULL;
+
+    return obj;
+}
+
+int lRUCacheGet(LRUCache* obj, int key) {
+    Node* node = obj->table[key];
+
+    if (node == NULL)
+        return -1;
+
+    removeNode(node);
+    insertFront(obj, node);
+
+    return node->value;
+}
+
+void lRUCachePut(LRUCache* obj, int key, int value) {
+
+    Node* node = obj->table[key];
+
+    if (node != NULL) {
+        node->value = value;
+        removeNode(node);
+        insertFront(obj, node);
+        return;
+    }
+
+    if (obj->size == obj->capacity) {
+        Node* lru = obj->tail->prev;
+
+        obj->table[lru->key] = NULL;
+
+        removeNode(lru);
+        free(lru);
+
+        obj->size--;
+    }
+
+    Node* newNode = calloc(1, sizeof(Node));
+
+    newNode->key = key;
+    newNode->value = value;
+
+    insertFront(obj, newNode);
+
+    obj->table[key] = newNode;
+    obj->size++;
+}
+
+void lRUCacheFree(LRUCache* obj) {
+    Node* current = obj->head;
+
+    while (current != NULL) {
+        Node* temp = current;
+        current = current->next;
+        free(temp);
+    }
+
+    free(obj);
+}
