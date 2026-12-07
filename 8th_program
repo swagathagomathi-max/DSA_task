@@ -1,0 +1,58 @@
+
+#include <stdlib.h>
+
+int shortestPathBinaryMatrix(int** grid, int gridSize, int* gridColSize) {
+
+    int n = gridSize;
+
+    if (grid[0][0] != 0 || grid[n-1][n-1] != 0)
+        return -1;
+
+    int queue[10000][3];
+    int front = 0, rear = 0;
+
+    int directions[8][2] = {
+        {-1,-1}, {-1,0}, {-1,1},
+        {0,-1},           {0,1},
+        {1,-1},  {1,0},  {1,1}
+    };
+
+    queue[rear][0] = 0;
+    queue[rear][1] = 0;
+    queue[rear][2] = 1;
+    rear++;
+
+    grid[0][0] = 1;
+
+    while (front < rear) {
+
+        int row = queue[front][0];
+        int col = queue[front][1];
+        int length = queue[front][2];
+        front++;
+
+        if (row == n-1 && col == n-1)
+            return length;
+
+        for (int i = 0; i < 8; i++) {
+
+            int newRow = row + directions[i][0];
+            int newCol = col + directions[i][1];
+
+            if (newRow >= 0 && newRow < n &&
+                newCol >= 0 && newCol < n &&
+                grid[newRow][newCol] == 0) {
+
+                grid[newRow][newCol] = 1;
+
+                queue[rear][0] = newRow;
+                queue[rear][1] = newCol;
+                queue[rear][2] = length + 1;
+
+                rear++;
+            }
+        }
+    }
+
+    return -1;
+}
